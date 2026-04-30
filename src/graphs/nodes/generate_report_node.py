@@ -114,36 +114,18 @@ def generate_report_node(state: GenerateReportInput, config: RunnableConfig, run
             item["标准审计程序"], item["执行审计程序"]
         ])
     
-    # 保存到临时文件
+    # 保存到临时文件（保留文件用于后续返回）
     wb.save(temp_file)
     
-    # 上传到对象存储
-    from coze_coding_dev_sdk.s3 import S3SyncStorage
-    
-    storage = S3SyncStorage(
-        endpoint_url=os.getenv("COZE_BUCKET_ENDPOINT_URL"),
-        access_key="",
-        secret_key="",
-        bucket_name=os.getenv("COZE_BUCKET_NAME"),
-        region="cn-beijing",
+    # 构建File对象返回
+    from utils.file.file import File
+    report_file = File(
+        url=temp_file,
+        file_type="document"
     )
     
-    with open(temp_file, 'rb') as f:
-        file_key = storage.upload_file(
-            file_content=f.read(),
-            file_name=f"audit_review_report_{timestamp}.xlsx",
-            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        )
-    
-    # 生成预签名URL
-    upload_url = storage.generate_presigned_url(key=file_key, expire_time=86400)
-    
-    # 清理临时文件
-    import shutil
-    shutil.rmtree(temp_dir)
-    
     return GenerateReportOutput(
-        report_url=upload_url,
+        report_file=report_file,
         report_filename=f"audit_review_report_{timestamp}.xlsx",
         summary=summary_stats
     )
