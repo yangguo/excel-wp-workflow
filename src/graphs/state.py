@@ -15,7 +15,7 @@ class GlobalState(BaseModel):
     review_results: List[Dict[str, Any]] = Field(default=[], description="审阅结果列表")
     summary_stats: Dict[str, Any] = Field(default={}, description="统计数据")
     summary: Dict[str, Any] = Field(default={}, description="审阅摘要统计（用于GraphOutput）")
-    report_file: File = Field(default=None, description="审阅报告Excel文件")
+    report_url: str = Field(default="", description="审阅报告下载链接")
 
 
 class GraphInput(BaseModel):
@@ -25,7 +25,7 @@ class GraphInput(BaseModel):
 
 class GraphOutput(BaseModel):
     """工作流的输出"""
-    report_file: File = Field(..., description="审阅报告Excel文件")
+    report_url: str = Field(..., description="审阅报告下载链接")
     summary: Dict[str, Any] = Field(..., description="审阅摘要统计")
 
 
@@ -78,6 +78,6 @@ class GenerateReportInput(BaseModel):
 
 class GenerateReportOutput(BaseModel):
     """报告生成节点的输出"""
-    report_file: File = Field(..., description="审阅报告Excel文件")
+    report_url: str = Field(..., description="审阅报告下载链接")
     report_filename: str = Field(..., description="报告文件名")
     summary: Dict[str, Any] = Field(default={}, description="审阅摘要统计")
